@@ -1,5 +1,8 @@
 # Schemas
 
+## v1.9
+* Add IaC `ignore-resources` and `only-resources` configuration (`global-config.<setting>.terraform` and `rule-configs.<rule>.<setting>`)
+
 ## v1.8
 * Add IaC `global-config.plan-scanning` configuration (`enabled`)
 
