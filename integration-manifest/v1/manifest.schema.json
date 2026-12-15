@@ -1,0 +1,914 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/DataDog/schema/main/integration-manifest/v1/manifest.schema.json",
+  "title": "Datadog Integration Manifest (v1)",
+  "description": "Schema for a Datadog tracer integration manifest (*.manifest.yaml or manifest.yaml), describing what a tracer integration instruments.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_v",
+    "name",
+    "display_name",
+    "description",
+    "packages",
+    "category",
+    "systems",
+    "creation_date"
+  ],
+  "properties": {
+    "_v": {
+      "description": "Manifest schema version. Always 1 for v1.",
+      "const": 1
+    },
+    "name": {
+      "description": "Canonical tracer integration identifier matching the tracer's integration registry. May be an ecosystem-native module or import path.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+~-]*(/[A-Za-z0-9][A-Za-z0-9._+~-]*)*$"
+    },
+    "display_name": {
+      "description": "Human-facing name of the instrumented library, framework, or technology (1-80 characters).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "description": {
+      "description": "Human-facing summary of the behavior instrumented by the integration.",
+      "type": "string",
+      "minLength": 1
+    },
+    "packages": {
+      "description": "Upstream packages or modules that activate the integration. Use [] when the integration has no upstream package bindings.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "description": "Ecosystem package or module name (for example, a PyPI distribution, npm package, Go module, NuGet package, Maven coordinate, or RubyGem).",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "category": {
+      "description": "Unordered set of categories describing behavior instrumented by the Datadog integration. Array position has no meaning; lexical ordering is serialization-only. The x-category-applicability and x-category-definitions annotations together are the semantic authority for category applicability. Apply the global x-category-applicability policy first, then the individual x-category-definitions. Use 'other' on its own only when no listed category applies.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "cicd.pipeline",
+          "cli.internal",
+          "cloud_provider.client",
+          "db.client",
+          "faas",
+          "feature_flag",
+          "gen_ai",
+          "graphql.server",
+          "http.client",
+          "http.server",
+          "log.emission",
+          "mcp.client",
+          "mcp.server",
+          "messaging.consumer",
+          "messaging.producer",
+          "object_store.client",
+          "other",
+          "rpc.client",
+          "rpc.server",
+          "serialization",
+          "task.execution",
+          "template.render",
+          "test.execution",
+          "websocket.client",
+          "websocket.server",
+          "workflow.durable_execution"
+        ]
+      },
+      "x-category-applicability": {
+        "definition": "Publish the customer-facing operation contracts deliberately instrumented by the integration. First classify each observed hook as a distinct supported capability or a mechanism supporting another operation. Source reachability alone does not establish a publication category.",
+        "reject_when": "Reject categories supported only by transport, serialization, propagation, tagging, or helper mechanisms beneath a more specific operation contract, even when those mechanisms are directly wrapped or emit spans.",
+        "specificity_rules": [
+          "For the same operation, publish its specific semantic family rather than also publishing underlying protocol families.",
+          "Publish multiple categories for distinct customer-facing capabilities, not multiple implementation layers of the same capability. There is no primary category or category-count limit.",
+          "Deliberate enrichment of application log records through a logging API or record-production pipeline is a first-class logging capability, not incidental tagging beneath an unrelated operation. Propagation or tagging outside a logging boundary does not establish that capability.",
+          "RPC and WebSocket categories require the instrumented API to offer that protocol as an independent operation contract. Protocol-specific branches or ingress adapters in a task, serving, messaging, or AI framework do not alone establish that contract.",
+          "Check exclusions before completeness. Assess the complete category vocabulary, but require completeness only among qualifying customer-facing capabilities."
+        ]
+      },
+      "x-category-definitions": {
+        "cicd.pipeline": {
+          "definition": "Runs or coordinates CI/CD pipeline executions and their build, test, or deploy tasks.",
+          "positive_concepts": ["pipeline run", "build or deploy task", "worker"],
+          "reject_when": "A test framework runs tests outside a pipeline orchestration contract.",
+          "signal_scope": "cross_signal",
+          "otel_anchors": ["span.cicd.pipeline.run.server", "span.cicd.pipeline.task.internal"]
+        },
+        "cli.internal": {
+          "definition": "Executes a command-line program from inside that program, including command dispatch, argument handling, and exit status.",
+          "positive_concepts": ["command dispatch", "subcommand", "parsed arguments", "exit status"],
+          "reject_when": "The target only launches another process.",
+          "signal_scope": "trace",
+          "otel_anchors": ["span.cli.internal"]
+        },
+        "cloud_provider.client": {
+          "definition": "Sends requests to many services of one cloud provider through a generic SDK client and its shared request pipeline.",
+          "positive_concepts": ["generic service client creation", "provider request pipeline", "service model dispatch"],
+          "reject_when": "The target is a dedicated service client with a more specific semantic family.",
+          "signal_scope": "trace",
+          "otel_anchors": ["span.aws.client", "registry.gcp.client", "registry.azure.client.sdk"]
+        },
+        "db.client": {
+          "definition": "Performs first-class client operations against a database, cache, search engine, or key-value or configuration store, including backend-neutral cache APIs.",
+          "positive_concepts": ["connect or session", "query or command", "execute", "transaction", "cache lookup or population", "cache invalidation or deletion", "key-value or configuration read or write"],
+          "reject_when": "Storage or caching is incidental to another first-class contract or only a transitive dependency.",
+          "signal_scope": "trace",
+          "otel_anchors": ["span.db.client"]
+        },
+        "faas": {
+          "definition": "Invokes a function-as-a-service function, or handles a function invocation and its trigger on a FaaS platform.",
+          "positive_concepts": ["function invocation", "trigger", "invocation context", "cold start"],
+          "reject_when": "Code merely runs on a FaaS platform without exposing or instrumenting the invocation contract.",
+          "signal_scope": "cross_signal",
+          "otel_anchors": ["faas.server", "faas.datasource.server", "faas.timer.server", "faas.client"]
+        },
+        "feature_flag": {
+          "definition": "Evaluates a feature flag for an evaluation context through a feature-flag SDK or provider and returns the resulting variant.",
+          "positive_concepts": ["flag key", "evaluation", "variant", "evaluation context"],
+          "reject_when": "Configuration toggles are not feature-flag evaluations.",
+          "signal_scope": "event",
+          "otel_anchors": ["event.feature_flag.evaluation"]
+        },
+        "gen_ai": {
+          "definition": "Exposes first-class generative AI model, embedding, agent, tool, retrieval, memory, response, planning, or workflow operations.",
+          "positive_concepts": ["model inference", "embeddings", "agent invocation", "tool execution", "retrieval", "memory", "response retrieval", "planning", "workflow"],
+          "reject_when": "The target only provides generic machine-learning training, generic storage, generic workflow execution, or MCP transport without a GenAI operation.",
+          "signal_scope": "trace",
+          "otel_anchors": ["gen_ai.operation.name"]
+        },
+        "graphql.server": {
+          "definition": "Parses, validates, or executes GraphQL operations on the server side.",
+          "positive_concepts": ["schema", "execute", "resolver", "GraphQL operation"],
+          "reject_when": "GraphQL is only an opaque HTTP payload.",
+          "signal_scope": "trace",
+          "otel_anchors": ["span.graphql.server"]
+        },
+        "http.client": {
+          "definition": "Sends outbound HTTP requests through a general-purpose client API on which the caller chooses the request method and target URL.",
+          "positive_concepts": ["request method", "URL or URI", "request headers", "response status"],
+          "reject_when": "HTTP is only transport for a dedicated service client or a more specific client contract, even when no other admitted category describes that operation or its spans carry HTTP tags.",
+          "signal_scope": "trace",
+          "otel_anchors": ["span.http.client"]
+        },
+        "http.server": {
+          "definition": "Handles inbound HTTP requests through a server or framework API.",
+          "positive_concepts": ["request handler", "route", "middleware", "response status"],
+          "reject_when": "The target only sends outbound HTTP requests.",
+          "signal_scope": "trace",
+          "otel_anchors": ["span.http.server"]
+        },
+        "log.emission": {
+          "definition": "Creates, processes, formats, or emits application log records through a logging API or logging pipeline, including enrichment with trace-correlation identifiers and service metadata.",
+          "positive_concepts": ["logger call", "log record factory", "record-processing callback", "formatter hook", "handler dispatch", "structured logging processor", "trace/log correlation enrichment"],
+          "reject_when": "Logging is only incidental to another instrumented operation, or the integration only reads or analyzes existing logs without instrumenting an application logging API or record-production pipeline.",
+          "signal_scope": "log",
+          "otel_anchors": ["log.record"]
+        },
+        "mcp.client": {
+          "definition": "Sends requests through a Model Context Protocol client.",
+          "positive_concepts": ["MCP client session", "protocol request", "tools or resources request"],
+          "reject_when": "The target only implements the MCP server side.",
+          "signal_scope": "trace",
+          "otel_anchors": ["mcp.client"]
+        },
+        "mcp.server": {
+          "definition": "Handles requests through a Model Context Protocol server.",
+          "positive_concepts": ["MCP server", "request handler", "tools or resources provider"],
+          "reject_when": "The target only invokes an MCP server as a client.",
+          "signal_scope": "trace",
+          "otel_anchors": ["mcp.server"]
+        },
+        "messaging.consumer": {
+          "definition": "Receives, processes, or settles messages from a broker, queue, or stream on the consumer side, including task-queue workers that process enqueued jobs.",
+          "positive_concepts": ["receive or poll", "subscribe", "handler", "process delivery", "acknowledge or settle", "process queued job"],
+          "reject_when": "A callback is an HTTP or RPC handler rather than broker delivery.",
+          "signal_scope": "trace",
+          "otel_anchors": ["span.messaging.*.receive.client", "span.messaging.*.process.consumer", "span.messaging.*.settle.client"]
+        },
+        "messaging.producer": {
+          "definition": "Creates, publishes, or sends messages to a broker, queue, or stream, including enqueuing jobs onto a task queue.",
+          "positive_concepts": ["publish", "send", "produce", "topic or queue", "enqueue job"],
+          "reject_when": "The API only receives or processes messages.",
+          "signal_scope": "trace",
+          "otel_anchors": ["span.messaging.*.create.producer", "span.messaging.*.send.producer", "span.messaging.*.send.client"]
+        },
+        "object_store.client": {
+          "definition": "Performs first-class object-store client operations such as object upload, retrieval, listing, or deletion.",
+          "positive_concepts": ["bucket or container", "object key", "put or get object"],
+          "reject_when": "A generic cloud SDK merely could call an object store without dedicated handling.",
+          "signal_scope": "trace",
+          "otel_anchors": ["span.aws.s3.client", "docs.object-stores"]
+        },
+        "other": {
+          "definition": "Behavior that a completed review found no other admitted Manifest category describes.",
+          "positive_concepts": ["completed instrumentation review", "no admitted category fit"],
+          "reject_when": "Analysis is incomplete, source is merely unavailable, or any other admitted category applies. `other` is exclusive.",
+          "signal_scope": "cross_signal",
+          "otel_anchors": []
+        },
+        "rpc.client": {
+          "definition": "Invokes a remote procedure through an RPC client or generated stub API.",
+          "positive_concepts": ["client stub", "service method invocation", "RPC interceptor"],
+          "reject_when": "The target only exposes the server side or generic HTTP transport, or generated stubs and remote calls implement a more specific service, messaging, AI, task, or serving contract without an independent RPC API.",
+          "signal_scope": "trace",
+          "otel_anchors": ["span.rpc.call.client"]
+        },
+        "rpc.server": {
+          "definition": "Handles remote procedure calls through an RPC service API.",
+          "positive_concepts": ["service implementation", "RPC handler", "server interceptor"],
+          "reject_when": "The target only invokes RPC methods as a client, or RPC handlers and ingress adapters implement a more specific operation contract without an independent RPC service API.",
+          "signal_scope": "trace",
+          "otel_anchors": ["span.rpc.call.server"]
+        },
+        "serialization": {
+          "definition": "Encodes, decodes, serializes, or deserializes data through a public serialization or schema API, including capturing schema metadata from those calls.",
+          "positive_concepts": ["encode or serialize call", "decode or deserialize call", "schema reader or writer", "schema extraction from codec calls"],
+          "reject_when": "Serialization is internal to an RPC, messaging, HTTP, or other transport operation, or the integration does not hook a public serialization API.",
+          "signal_scope": "cross_signal",
+          "otel_anchors": []
+        },
+        "task.execution": {
+          "definition": "Submits, schedules, spawns, or executes a direct task, future, greenlet, remote function, or actor unit.",
+          "positive_concepts": ["create or submit task", "task callback", "actor call", "cancellation", "task result or error"],
+          "reject_when": "Execution is a durable workflow, broker message processing, task-queue job enqueueing or processing, FaaS invocation, or context injection without a task boundary.",
+          "signal_scope": "trace",
+          "otel_anchors": []
+        },
+        "template.render": {
+          "definition": "Renders a template into output using a template engine or rendering adapter.",
+          "positive_concepts": ["template load", "render call", "render context", "generated output"],
+          "reject_when": "Template rendering is an incidental internal step with no instrumented render boundary.",
+          "signal_scope": "trace",
+          "otel_anchors": []
+        },
+        "test.execution": {
+          "definition": "Executes test cases or test lifecycle hooks through a test framework or runner.",
+          "positive_concepts": ["test discovery", "test case execution", "setup or teardown", "test result"],
+          "reject_when": "The target only measures benchmark timing or runs inside CI without owning test execution.",
+          "signal_scope": "cross_signal",
+          "otel_anchors": []
+        },
+        "websocket.client": {
+          "definition": "Establishes or uses a WebSocket connection as a client, including sending or receiving frames.",
+          "positive_concepts": ["client connect", "send frame", "receive frame", "close connection"],
+          "reject_when": "The API is only an HTTP upgrade handler or generic byte stream, or WebSocket connections and frames are transport for a more specific client contract, even when directly instrumented.",
+          "signal_scope": "trace",
+          "otel_anchors": []
+        },
+        "websocket.server": {
+          "definition": "Accepts and handles WebSocket connections or frames on the server side.",
+          "positive_concepts": ["upgrade acceptance", "websocket handler", "receive frame", "send frame"],
+          "reject_when": "The target only serves ordinary HTTP requests or initiates client connections, or WebSocket frames implement a more specific operation without an independent WebSocket handler API.",
+          "signal_scope": "trace",
+          "otel_anchors": []
+        },
+        "workflow.durable_execution": {
+          "definition": "Orchestrates, invokes, or starts resumable, replayable, or checkpointed durable workflow executions.",
+          "positive_concepts": ["orchestrator", "durable activity", "replay", "checkpoint", "workflow instance", "workflow invocation or start execution"],
+          "reject_when": "The target only invokes a FaaS handler, executes a GenAI workflow, or schedules an in-memory task.",
+          "signal_scope": "trace",
+          "otel_anchors": []
+        }
+      },
+      "if": { "contains": { "const": "other" } },
+      "then": { "maxItems": 1 }
+    },
+    "systems": {
+      "description": "Unordered set of concrete, statically bounded system identities qualifying instrumented behavior, including admitted OpenTelemetry system discriminators such as concrete rpc.system.name values. Arbitrary protocol, format, framework, or package labels are not systems. Dynamic or runtime-selected backends leave this array empty. Values must belong to this closed vocabulary. The x-system-applicability and x-system-definitions annotations are the semantic authority for system publication.",
+      "x-system-applicability": {
+        "definition": "A published system value MUST identify a concrete, statically bounded system, protocol, provider, service, or platform that qualifies behavior directly instrumented by Datadog. The systems array MAY be empty when no such identity is established.",
+        "positive_concepts": [
+          "a concrete identity at a directly instrumented operation boundary",
+          "a provider or service selected by the implementation rather than at runtime",
+          "a concrete identity established at an instrumented boundary and matching an admitted OpenTelemetry system or provider discriminator",
+          "a deliberately bounded implementation covering each emitted identity"
+        ],
+        "reject_when": "Reject identities supported only by upstream source, transitive dependencies, package-name resemblance, compatibility claims, underlying transports, or runtime-selected backends. Direct wrapping, a span type, or a hardcoded telemetry tag alone does not prove a bounded identity. Recognizing selected backends for tagging does not constrain an open-ended adapter. Reject frameworks, libraries, packages, formats, generic domains, and arbitrary non-admitted protocols as system identities. The open-protocol specificity rule is the only exception for compatibility claims and runtime-selected backends.",
+        "specificity_rules": [
+          "A dedicated AWS service implementation MUST emit its specific admitted AWS service ID.",
+          "A generic multi-service AWS SDK implementation MUST emit aws.",
+          "Do not emit both aws and a dedicated AWS service ID by default.",
+          "Emit multiple systems only when the implementation is deliberately bounded to each identity or the open-protocol rule applies.",
+          "Open-protocol rule: a client for an open protocol standard that no single admitted system defines emits every admitted system that natively serves that protocol as a first-class server interface, when that set is small and closed. It does not apply to general-purpose transports, protocols that many admitted systems serve, or a protocol or API defined by one system, whose compatible implementations remain compatibility claims.",
+          "Prove identity and binding separately: cite a dedicated client, constrained dispatch, or explicitly instrumented provider path that establishes each published identity. A telemetry label alone is insufficient.",
+          "A directly instrumented dedicated service/provider client class establishes its named API contract even when its endpoint URL is configurable. Endpoint configurability alone does not turn that client into a backend-neutral adapter or erase its dedicated identity. Conversely, compatible endpoints and runtime URL-to-provider tagging do not establish additional system identities without a dedicated client or instrumented provider path.",
+          "Protocol-kind systems require an independent customer-facing protocol contract; do not publish the underlying protocol of a more specific instrumented operation."
+        ],
+        "kind_definitions": {
+          "platform": "A compute or function-hosting platform, aligned with OTel cloud.platform values.",
+          "protocol": "A remote procedure call protocol or framework, aligned with OTel rpc.system.name values.",
+          "provider": "A generative AI, cloud, or API provider, aligned with OTel gen_ai.provider.name or cloud.provider values.",
+          "service": "A managed cloud or SaaS service without a dedicated OTel system discriminator.",
+          "system": "A database, cache, search, messaging, or other infrastructure product, aligned with OTel db.system.name or messaging.system.name values."
+        }
+      },
+      "x-system-definitions": {
+        "actian.ingres": {
+          "definition": "The Actian Ingres database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "actian.ingres", "stability": "development"}
+        },
+        "activemq": {
+          "definition": "The Apache ActiveMQ messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "activemq", "stability": "development"}
+        },
+        "aerospike": {
+          "definition": "The Aerospike database system identity.",
+          "kind": "system"
+        },
+        "algolia": {
+          "definition": "The Algolia search service identity.",
+          "kind": "service"
+        },
+        "anthropic": {
+          "definition": "The Anthropic generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "anthropic", "stability": "development"}
+        },
+        "aws": {
+          "definition": "Amazon Web Services for a generic multi-service SDK identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_core", "attribute": "cloud.provider", "value": "aws", "stability": "development"}
+        },
+        "aws.bedrock": {
+          "definition": "The Amazon Bedrock generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "aws.bedrock", "stability": "development"}
+        },
+        "aws.dynamodb": {
+          "definition": "The Amazon DynamoDB database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "aws.dynamodb", "stability": "development"}
+        },
+        "aws.eventbridge": {
+          "definition": "The Amazon EventBridge event bus service identity.",
+          "kind": "service"
+        },
+        "aws.kinesis": {
+          "definition": "The Amazon Kinesis data-stream service identity.",
+          "kind": "service"
+        },
+        "aws.lambda": {
+          "definition": "The AWS Lambda function platform identity.",
+          "kind": "platform",
+          "otel": {"source": "otel_core", "attribute": "cloud.platform", "value": "aws_lambda", "stability": "development"}
+        },
+        "aws.redshift": {
+          "definition": "The Amazon Redshift database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "aws.redshift", "stability": "development"}
+        },
+        "aws.s3": {
+          "definition": "The Amazon S3 object-storage service identity.",
+          "kind": "service",
+          "otel": {"source": "otel_core", "anchor": "span.aws.s3.client", "stability": "development"}
+        },
+        "aws.sns": {
+          "definition": "The Amazon Simple Notification Service messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "aws.sns", "stability": "development"}
+        },
+        "aws.sqs": {
+          "definition": "The Amazon Simple Queue Service messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "aws.sqs", "stability": "development"}
+        },
+        "aws.step_functions": {
+          "definition": "The AWS Step Functions workflow service identity.",
+          "kind": "service",
+          "otel": {"source": "otel_core", "anchor": "registry.aws.step_functions", "stability": "development"}
+        },
+        "azure": {
+          "definition": "Microsoft Azure for a generic multi-service SDK identity; dedicated Azure service clients use their specific service ID instead.",
+          "kind": "provider",
+          "otel": {"source": "otel_core", "attribute": "cloud.provider", "value": "azure", "stability": "development"}
+        },
+        "azure.ai.inference": {
+          "definition": "The Azure AI Inference generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "azure.ai.inference", "stability": "development"}
+        },
+        "azure.ai.openai": {
+          "definition": "The Azure OpenAI generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "azure.ai.openai", "stability": "development"}
+        },
+        "azure.cosmosdb": {
+          "definition": "The Azure Cosmos DB database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "azure.cosmosdb", "stability": "development"}
+        },
+        "azure.functions": {
+          "definition": "The Azure Functions platform identity.",
+          "kind": "platform",
+          "otel": {"source": "otel_core", "attribute": "cloud.platform", "value": "azure.functions", "stability": "development"}
+        },
+        "azure.service_fabric": {
+          "definition": "The Azure Service Fabric distributed-systems platform identity.",
+          "kind": "platform"
+        },
+        "buntdb": {
+          "definition": "The BuntDB embedded key-value database system identity.",
+          "kind": "system"
+        },
+        "cassandra": {
+          "definition": "The Apache Cassandra database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "cassandra", "stability": "development"}
+        },
+        "clickhouse": {
+          "definition": "The ClickHouse database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "clickhouse", "stability": "development"}
+        },
+        "cockroachdb": {
+          "definition": "The CockroachDB database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "cockroachdb", "stability": "development"}
+        },
+        "cohere": {
+          "definition": "The Cohere generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "cohere", "stability": "development"}
+        },
+        "connectrpc": {
+          "definition": "The Connect RPC protocol identity.",
+          "kind": "protocol",
+          "otel": {"source": "otel_core", "attribute": "rpc.system.name", "value": "connectrpc", "stability": "development"}
+        },
+        "consul": {
+          "definition": "The Consul service-discovery and configuration system identity.",
+          "kind": "system"
+        },
+        "couchbase": {
+          "definition": "The Couchbase database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "couchbase", "stability": "development"}
+        },
+        "couchdb": {
+          "definition": "The CouchDB database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "couchdb", "stability": "development"}
+        },
+        "deepseek": {
+          "definition": "The DeepSeek generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "deepseek", "stability": "development"}
+        },
+        "derby": {
+          "definition": "The Apache Derby database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "derby", "stability": "development"}
+        },
+        "dubbo": {
+          "definition": "The Apache Dubbo RPC protocol identity.",
+          "kind": "protocol",
+          "otel": {"source": "otel_core", "attribute": "rpc.system.name", "value": "dubbo", "stability": "stable"}
+        },
+        "elasticsearch": {
+          "definition": "The Elasticsearch search and database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "elasticsearch", "stability": "development"}
+        },
+        "elevenlabs": {
+          "definition": "The ElevenLabs generative AI voice and agents provider identity.",
+          "kind": "provider"
+        },
+        "eventgrid": {
+          "definition": "The Azure Event Grid messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "azure.eventgrid", "stability": "development"}
+        },
+        "eventhubs": {
+          "definition": "The Azure Event Hubs messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "azure.eventhubs", "stability": "development"}
+        },
+        "firebirdsql": {
+          "definition": "The Firebird SQL database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "firebirdsql", "stability": "development"}
+        },
+        "gcp": {
+          "definition": "Google Cloud for a generic multi-service SDK identity; dedicated Google Cloud service clients use their specific service ID instead.",
+          "kind": "provider",
+          "otel": {"source": "otel_core", "attribute": "cloud.provider", "value": "gcp", "stability": "development"}
+        },
+        "gcp.gemini": {
+          "definition": "The Google Gemini generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "gcp.gemini", "stability": "development"}
+        },
+        "gcp.gen_ai": {
+          "definition": "The Google Cloud generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "gcp.gen_ai", "stability": "development"}
+        },
+        "gcp.pubsub": {
+          "definition": "The Google Cloud Pub/Sub messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "gcp.pubsub", "stability": "development"}
+        },
+        "gcp.spanner": {
+          "definition": "The Google Cloud Spanner database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "gcp.spanner", "stability": "development"}
+        },
+        "gcp.vertex_ai": {
+          "definition": "The Google Cloud Vertex AI generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "gcp.vertex_ai", "stability": "development"}
+        },
+        "geode": {
+          "definition": "The Apache Geode database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "geode", "stability": "development"}
+        },
+        "groq": {
+          "definition": "The Groq generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "groq", "stability": "development"}
+        },
+        "grpc": {
+          "definition": "The gRPC RPC protocol identity.",
+          "kind": "protocol",
+          "otel": {"source": "otel_core", "attribute": "rpc.system.name", "value": "grpc", "stability": "stable"}
+        },
+        "h2database": {
+          "definition": "The H2 database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "h2database", "stability": "development"}
+        },
+        "hazelcast": {
+          "definition": "The Hazelcast in-memory data-grid system identity.",
+          "kind": "system"
+        },
+        "hbase": {
+          "definition": "The Apache HBase database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "hbase", "stability": "development"}
+        },
+        "hive": {
+          "definition": "The Apache Hive database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "hive", "stability": "development"}
+        },
+        "hsqldb": {
+          "definition": "The HyperSQL database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "hsqldb", "stability": "development"}
+        },
+        "ibm.db2": {
+          "definition": "The IBM Db2 database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "ibm.db2", "stability": "development"}
+        },
+        "ibm.informix": {
+          "definition": "The IBM Informix database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "ibm.informix", "stability": "development"}
+        },
+        "ibm.mq": {
+          "definition": "The IBM MQ messaging system identity.",
+          "kind": "system"
+        },
+        "ibm.netezza": {
+          "definition": "The IBM Netezza database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "ibm.netezza", "stability": "development"}
+        },
+        "ibm.watsonx.ai": {
+          "definition": "The IBM watsonx.ai generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "ibm.watsonx.ai", "stability": "development"}
+        },
+        "ignite": {
+          "definition": "The Apache Ignite distributed data-grid system identity.",
+          "kind": "system"
+        },
+        "influxdb": {
+          "definition": "The InfluxDB database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "influxdb", "stability": "development"}
+        },
+        "instantdb": {
+          "definition": "The InstantDB database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "instantdb", "stability": "development"}
+        },
+        "intersystems.cache": {
+          "definition": "The InterSystems Caché database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "intersystems.cache", "stability": "development"}
+        },
+        "jms": {
+          "definition": "The Java Message Service messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "jms", "stability": "development"}
+        },
+        "jsonrpc": {
+          "definition": "The JSON-RPC protocol identity.",
+          "kind": "protocol",
+          "otel": {"source": "otel_core", "attribute": "rpc.system.name", "value": "jsonrpc", "stability": "development"}
+        },
+        "kafka": {
+          "definition": "The Apache Kafka messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "kafka", "stability": "development"}
+        },
+        "leveldb": {
+          "definition": "The LevelDB embedded key-value database system identity.",
+          "kind": "system"
+        },
+        "mariadb": {
+          "definition": "The MariaDB database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "mariadb", "stability": "stable"}
+        },
+        "memcached": {
+          "definition": "The Memcached cache system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "memcached", "stability": "development"}
+        },
+        "microsoft.sql_server": {
+          "definition": "The Microsoft SQL Server database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "microsoft.sql_server", "stability": "stable"}
+        },
+        "mistral_ai": {
+          "definition": "The Mistral AI generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "mistral", "stability": "development"}
+        },
+        "mongodb": {
+          "definition": "The MongoDB database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "mongodb", "stability": "development"}
+        },
+        "moonshot_ai": {
+          "definition": "The Moonshot AI generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "moonshot_ai", "stability": "development"}
+        },
+        "msmq": {
+          "definition": "The Microsoft Message Queuing system identity.",
+          "kind": "system"
+        },
+        "mysql": {
+          "definition": "The MySQL database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "mysql", "stability": "stable"}
+        },
+        "nats": {
+          "definition": "The NATS messaging system identity.",
+          "kind": "system"
+        },
+        "neo4j": {
+          "definition": "The Neo4j database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "neo4j", "stability": "development"}
+        },
+        "openai": {
+          "definition": "The OpenAI generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "openai", "stability": "development"}
+        },
+        "opensearch": {
+          "definition": "The OpenSearch search and database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "opensearch", "stability": "development"}
+        },
+        "oracle.db": {
+          "definition": "The Oracle Database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "oracle.db", "stability": "development"}
+        },
+        "perplexity": {
+          "definition": "The Perplexity generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "perplexity", "stability": "development"}
+        },
+        "postgresql": {
+          "definition": "The PostgreSQL database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "postgresql", "stability": "stable"}
+        },
+        "presto": {
+          "definition": "The legacy Presto database system identity, distinct from Trino.",
+          "kind": "system"
+        },
+        "pulsar": {
+          "definition": "The Apache Pulsar messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "pulsar", "stability": "development"}
+        },
+        "rabbitmq": {
+          "definition": "The RabbitMQ messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "rabbitmq", "stability": "development"}
+        },
+        "redis": {
+          "definition": "The Redis database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "redis", "stability": "development"}
+        },
+        "rocketmq": {
+          "definition": "The Apache RocketMQ messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "rocketmq", "stability": "development"}
+        },
+        "sap.hana": {
+          "definition": "The SAP HANA database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "sap.hana", "stability": "development"}
+        },
+        "sap.maxdb": {
+          "definition": "The SAP MaxDB database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "sap.maxdb", "stability": "development"}
+        },
+        "servicebus": {
+          "definition": "The Azure Service Bus messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "azure.servicebus", "stability": "development"}
+        },
+        "snowflake": {
+          "definition": "The Snowflake cloud data-warehouse system identity.",
+          "kind": "system"
+        },
+        "sofarpc": {
+          "definition": "The SOFARPC protocol identity.",
+          "kind": "protocol"
+        },
+        "softwareag.adabas": {
+          "definition": "The Software AG ADABAS database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "softwareag.adabas", "stability": "development"}
+        },
+        "sqlite": {
+          "definition": "The SQLite database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "sqlite", "stability": "development"}
+        },
+        "teradata": {
+          "definition": "The Teradata database system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "teradata", "stability": "development"}
+        },
+        "trino": {
+          "definition": "The Trino distributed SQL query system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "trino", "stability": "development"}
+        },
+        "twilio": {
+          "definition": "The Twilio communications provider identity.",
+          "kind": "provider"
+        },
+        "twirp": {
+          "definition": "The Twirp RPC protocol identity.",
+          "kind": "protocol"
+        },
+        "valkey": {
+          "definition": "The Valkey in-memory data-store system identity.",
+          "kind": "system"
+        },
+        "vertica": {
+          "definition": "The Vertica analytical database system identity.",
+          "kind": "system"
+        },
+        "x_ai": {
+          "definition": "The xAI generative AI provider identity.",
+          "kind": "provider",
+          "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "x_ai", "stability": "development"}
+        }
+      },
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "actian.ingres",
+          "activemq",
+          "aerospike",
+          "algolia",
+          "anthropic",
+          "aws",
+          "aws.bedrock",
+          "aws.dynamodb",
+          "aws.eventbridge",
+          "aws.kinesis",
+          "aws.lambda",
+          "aws.redshift",
+          "aws.s3",
+          "aws.sns",
+          "aws.sqs",
+          "aws.step_functions",
+          "azure",
+          "azure.ai.inference",
+          "azure.ai.openai",
+          "azure.cosmosdb",
+          "azure.functions",
+          "azure.service_fabric",
+          "buntdb",
+          "cassandra",
+          "clickhouse",
+          "cockroachdb",
+          "cohere",
+          "connectrpc",
+          "consul",
+          "couchbase",
+          "couchdb",
+          "deepseek",
+          "derby",
+          "dubbo",
+          "elasticsearch",
+          "elevenlabs",
+          "eventgrid",
+          "eventhubs",
+          "firebirdsql",
+          "gcp",
+          "gcp.gemini",
+          "gcp.gen_ai",
+          "gcp.pubsub",
+          "gcp.spanner",
+          "gcp.vertex_ai",
+          "geode",
+          "groq",
+          "grpc",
+          "h2database",
+          "hazelcast",
+          "hbase",
+          "hive",
+          "hsqldb",
+          "ibm.db2",
+          "ibm.informix",
+          "ibm.mq",
+          "ibm.netezza",
+          "ibm.watsonx.ai",
+          "ignite",
+          "influxdb",
+          "instantdb",
+          "intersystems.cache",
+          "jms",
+          "jsonrpc",
+          "kafka",
+          "leveldb",
+          "mariadb",
+          "memcached",
+          "microsoft.sql_server",
+          "mistral_ai",
+          "mongodb",
+          "moonshot_ai",
+          "msmq",
+          "mysql",
+          "nats",
+          "neo4j",
+          "openai",
+          "opensearch",
+          "oracle.db",
+          "perplexity",
+          "postgresql",
+          "presto",
+          "pulsar",
+          "rabbitmq",
+          "redis",
+          "rocketmq",
+          "sap.hana",
+          "sap.maxdb",
+          "servicebus",
+          "snowflake",
+          "sofarpc",
+          "softwareag.adabas",
+          "sqlite",
+          "teradata",
+          "trino",
+          "twilio",
+          "twirp",
+          "valkey",
+          "vertica",
+          "x_ai"
+        ]
+      }
+    },
+    "creation_date": {
+      "description": "ISO 8601 date (YYYY-MM-DD) when working Datadog instrumentation for this integration was first added. Must not be in the future.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "format": "date"
+    }
+  }
+}
