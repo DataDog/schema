@@ -412,6 +412,16 @@
           "kind": "system",
           "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "azure.cosmosdb", "stability": "development"}
         },
+        "azure.eventgrid": {
+          "definition": "The Azure Event Grid messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "azure.eventgrid", "stability": "development"}
+        },
+        "azure.eventhubs": {
+          "definition": "The Azure Event Hubs messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "azure.eventhubs", "stability": "development"}
+        },
         "azure.functions": {
           "definition": "The Azure Functions platform identity.",
           "kind": "platform",
@@ -420,6 +430,11 @@
         "azure.service_fabric": {
           "definition": "The Azure Service Fabric distributed-systems platform identity.",
           "kind": "platform"
+        },
+        "azure.servicebus": {
+          "definition": "The Azure Service Bus messaging system identity.",
+          "kind": "system",
+          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "azure.servicebus", "stability": "development"}
         },
         "buntdb": {
           "definition": "The BuntDB embedded key-value database system identity.",
@@ -487,16 +502,6 @@
         "elevenlabs": {
           "definition": "The ElevenLabs generative AI voice and agents provider identity.",
           "kind": "provider"
-        },
-        "eventgrid": {
-          "definition": "The Azure Event Grid messaging system identity.",
-          "kind": "system",
-          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "azure.eventgrid", "stability": "development"}
-        },
-        "eventhubs": {
-          "definition": "The Azure Event Hubs messaging system identity.",
-          "kind": "system",
-          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "azure.eventhubs", "stability": "development"}
         },
         "firebirdsql": {
           "definition": "The Firebird SQL database system identity.",
@@ -649,7 +654,7 @@
           "kind": "system",
           "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "microsoft.sql_server", "stability": "stable"}
         },
-        "mistral_ai": {
+        "mistral": {
           "definition": "The Mistral AI generative AI provider identity.",
           "kind": "provider",
           "otel": {"source": "otel_genai", "attribute": "gen_ai.provider.name", "value": "mistral", "stability": "development"}
@@ -741,11 +746,6 @@
           "kind": "system",
           "otel": {"source": "otel_core", "attribute": "db.system.name", "value": "sap.maxdb", "stability": "development"}
         },
-        "servicebus": {
-          "definition": "The Azure Service Bus messaging system identity.",
-          "kind": "system",
-          "otel": {"source": "otel_core", "attribute": "messaging.system.name", "value": "azure.servicebus", "stability": "development"}
-        },
         "snowflake": {
           "definition": "The Snowflake cloud data-warehouse system identity.",
           "kind": "system"
@@ -821,8 +821,11 @@
           "azure.ai.inference",
           "azure.ai.openai",
           "azure.cosmosdb",
+          "azure.eventgrid",
+          "azure.eventhubs",
           "azure.functions",
           "azure.service_fabric",
+          "azure.servicebus",
           "buntdb",
           "cassandra",
           "clickhouse",
@@ -837,8 +840,6 @@
           "dubbo",
           "elasticsearch",
           "elevenlabs",
-          "eventgrid",
-          "eventhubs",
           "firebirdsql",
           "gcp",
           "gcp.gemini",
@@ -870,7 +871,7 @@
           "mariadb",
           "memcached",
           "microsoft.sql_server",
-          "mistral_ai",
+          "mistral",
           "mongodb",
           "moonshot_ai",
           "msmq",
@@ -889,7 +890,6 @@
           "rocketmq",
           "sap.hana",
           "sap.maxdb",
-          "servicebus",
           "snowflake",
           "sofarpc",
           "softwareag.adabas",
