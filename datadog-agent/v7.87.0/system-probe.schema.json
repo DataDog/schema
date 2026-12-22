@@ -1,0 +1,2321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/DataDog/schema/main/datadog-agent/v7.87.0/system-probe.schema.json",
+  "title": "System Probe configuration schema",
+  "description": "The schema to validate the system-probe.yaml configuration for the DataDog Agent",
+  "type": "object",
+  "properties": {
+    "system_probe_config": {
+      "title": "System Probe Configuration",
+      "type": "object",
+      "description": "Enter specific configurations for your System Probe data collection.\nUncomment this parameter and the one below to enable them.",
+      "properties": {
+        "sysprobe_socket": {
+          "type": "string",
+          "description": "On Windows: the TCP address where system probes are accessed.\nOn Unix: the full path to the location of the unix socket where system probes are accessed.\n\nDefault: \"${run_path}/sysprobe.sock\" on Linux, macOS and AIX, \"\\\\.\\pipe\\dd_system_probe\" on Windows."
+        },
+        "log_file": {
+          "type": "string",
+          "description": "The full path to the file where system-probe logs are written.\n\nDefault: \"\"."
+        },
+        "language_detection": {
+          "type": "object",
+          "description": "Enter specific configurations for language detection\nUncomment this parameter and the one below to enable them.",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "[Beta] Enables language detection via binary analysis in the system probe.\n\nDefault: false."
+            }
+          }
+        },
+        "health_port": {
+          "type": "integer",
+          "description": "The Agent can expose its health check on a dedicated HTTP port.\nThis is useful for orchestrators that support HTTP probes.\nDefault is 0 (disabled). Set a valid port number (example: 5558) to enable.\n\nDefault: 0."
+        },
+        "adjusted": {
+          "type": "boolean"
+        },
+        "allow_prebuilt_fallback": {
+          "type": "boolean"
+        },
+        "allow_precompiled_fallback": {
+          "type": "boolean"
+        },
+        "allow_runtime_compiled_fallback": {
+          "type": "boolean"
+        },
+        "apt_config_dir": {
+          "type": "string"
+        },
+        "attach_kprobes_with_kprobe_events_abi": {
+          "type": "boolean"
+        },
+        "bpf_debug": {
+          "type": "boolean"
+        },
+        "bpf_dir": {
+          "type": "string"
+        },
+        "btf_output_dir": {
+          "description": "Deprecated and ignored. BTF files are always cached in /var/tmp/datadog-agent/system-probe/btf.",
+          "type": "string"
+        },
+        "btf_path": {
+          "type": "string"
+        },
+        "closed_channel_size": {
+          "type": "integer"
+        },
+        "closed_connection_flush_threshold": {
+          "type": "integer"
+        },
+        "collect_dns_domains": {
+          "type": "boolean"
+        },
+        "collect_dns_stats": {
+          "type": "boolean"
+        },
+        "collect_local_dns": {
+          "type": "boolean"
+        },
+        "conntrack_max_state_size": {
+          "type": "integer"
+        },
+        "conntrack_rate_limit": {
+          "type": "integer"
+        },
+        "core_agent_ipc": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "debug_port": {
+          "type": "integer"
+        },
+        "dest_excludes": {
+          "type": "object",
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "disable_dns_inspection": {
+          "type": "boolean"
+        },
+        "disable_ipv6": {
+          "type": "boolean"
+        },
+        "disable_tcp": {
+          "type": "boolean"
+        },
+        "disable_thp": {
+          "type": "boolean"
+        },
+        "disable_udp": {
+          "type": "boolean"
+        },
+        "dns_timeout_in_s": {
+          "type": "integer"
+        },
+        "enable_co_re": {
+          "type": "boolean"
+        },
+        "enable_conntrack": {
+          "type": "boolean"
+        },
+        "enable_conntrack_all_namespaces": {
+          "type": "boolean"
+        },
+        "enable_kernel_header_download": {
+          "type": "boolean"
+        },
+        "enable_oom_kill": {
+          "type": "boolean"
+        },
+        "enable_runtime_compiler": {
+          "type": "boolean"
+        },
+        "enable_tcp_queue_length": {
+          "type": "boolean"
+        },
+        "enable_tracepoints": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "excluded_linux_versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expected_tags_duration": {
+          "type": "string",
+          "$ref": "#/$defs/duration"
+        },
+        "external": {
+          "type": "boolean"
+        },
+        "http_idle_connection_ttl_in_s": {
+          "type": "integer"
+        },
+        "http_map_cleaner_interval_in_s": {
+          "type": "integer"
+        },
+        "internal_profiling": {
+          "type": "object",
+          "properties": {
+            "api_key": {
+              "type": "string"
+            },
+            "block_profile_rate": {
+              "type": "integer"
+            },
+            "cpu_duration": {
+              "type": "string",
+              "$ref": "#/$defs/duration"
+            },
+            "custom_attributes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "delta_profiles": {
+              "type": "boolean"
+            },
+            "enable_block_profiling": {
+              "type": "boolean"
+            },
+            "enable_goroutine_stacktraces": {
+              "type": "boolean"
+            },
+            "enable_mutex_profiling": {
+              "type": "boolean"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "env": {
+              "type": "string"
+            },
+            "extra_tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mutex_profile_fraction": {
+              "type": "integer"
+            },
+            "period": {
+              "type": "string",
+              "$ref": "#/$defs/duration"
+            },
+            "profile_dd_url": {
+              "type": "string"
+            },
+            "site": {
+              "type": "string"
+            },
+            "unix_socket": {
+              "type": "string"
+            }
+          }
+        },
+        "kernel_header_dirs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "kernel_header_download_dir": {
+          "type": "string",
+          "description": "Deprecated and ignored. Kernel headers are always downloaded to\n/var/tmp/datadog-agent/system-probe/kernel-headers."
+        },
+        "log_level": {
+          "type": "string"
+        },
+        "max_closed_connections_buffered": {
+          "type": "integer"
+        },
+        "max_connection_state_buffered": {
+          "type": "integer"
+        },
+        "max_conns_per_message": {
+          "type": "integer"
+        },
+        "max_dns_stats": {
+          "type": "integer"
+        },
+        "max_tracked_connections": {
+          "type": "integer"
+        },
+        "memory_controller": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "hierarchy": {
+              "type": "string"
+            },
+            "pressure_levels": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "thresholds": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "offset_guess_threshold": {
+          "type": "integer"
+        },
+        "process_config": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "process_service_inference": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "use_improved_algorithm": {
+              "type": "boolean"
+            },
+            "use_windows_service_name": {
+              "type": "boolean"
+            }
+          }
+        },
+        "remote_config_btf_enabled": {
+          "type": "boolean"
+        },
+        "runtime_compiler_output_dir": {
+          "type": "string"
+        },
+        "source_excludes": {
+          "type": "object",
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "telemetry_enabled": {
+          "type": "boolean"
+        },
+        "telemetry_perf_buffer_emit_per_cpu": {
+          "type": "boolean"
+        },
+        "windows": {
+          "type": "object",
+          "properties": {
+            "enable_monotonic_count": {
+              "type": "boolean"
+            }
+          }
+        },
+        "yum_repos_dir": {
+          "type": "string"
+        },
+        "zypper_repos_dir": {
+          "type": "string"
+        }
+      }
+    },
+    "log_file": {
+      "type": "string",
+      "description": "The full path to the file where system-probe logs are written.\n\nDefault: \"${log_path}/system-probe.log\"."
+    },
+    "network_config": {
+      "title": "System Probe Network Configuration",
+      "type": "object",
+      "description": "Configuration for the Network Performance Monitoring (NPM) module.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Set to true to enable the Network Module of the System Probe\n\nPlease note that enabling the Network Module, on Windows, of the System\nProbe will result in a kernel driver being loaded.\n\nDefault: false."
+        },
+        "darwin_connection_tracer_backend": {
+          "type": "string",
+          "enum": [
+            "ebpfless",
+            "nstat",
+            "nstat-pcap",
+            "auto"
+          ],
+          "description": "Selects the macOS connection tracer backend. \"ebpfless\" retains the\nexisting packet-owned tracer. \"nstat\" enables the NStat primary\nwithout packet enrichment. \"nstat-pcap\" enables the full composite\nbackend and honors darwin_connection_tracer_packet_enabled. \"auto\"\nis nstat-pcap with packet enrichment always on. All NStat modes\nfall back to ebpfless if NStat is unavailable."
+        },
+        "darwin_connection_tracer_packet_enabled": {
+          "type": "boolean",
+          "description": "Enables non-owning libpcap enrichment for the macOS NStat backend.\nHonored only for nstat-pcap. Forced off for nstat and forced on\nfor auto."
+        },
+        "darwin_connection_tracer_packet_snaplen": {
+          "type": "integer",
+          "description": "Maximum bytes captured from each packet for macOS NStat enrichment."
+        },
+        "darwin_connection_tracer_packet_buffer_size": {
+          "type": "integer",
+          "description": "Per-interface libpcap buffer size for macOS NStat enrichment."
+        },
+        "dns_monitoring_ports": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "A list of ports that should be monitored for DNS traffic.\n\nDefault: [53]."
+        },
+        "allow_kprobe_fallback": {
+          "type": "boolean"
+        },
+        "allow_netlink_conntracker_fallback": {
+          "type": "boolean"
+        },
+        "cert_collection_map_cleaner_interval": {
+          "type": "string",
+          "$ref": "#/$defs/duration"
+        },
+        "closed_buffer_wakeup_count": {
+          "type": "integer"
+        },
+        "closed_channel_size": {
+          "type": "integer"
+        },
+        "closed_connection_flush_threshold": {
+          "type": "integer"
+        },
+        "collect_tcp_v4": {
+          "type": "boolean"
+        },
+        "collect_tcp_v6": {
+          "type": "boolean"
+        },
+        "collect_udp_v4": {
+          "type": "boolean"
+        },
+        "collect_udp_v6": {
+          "type": "boolean"
+        },
+        "conntrack_init_timeout": {
+          "type": "string",
+          "$ref": "#/$defs/duration"
+        },
+        "direct_send": {
+          "type": "boolean"
+        },
+        "dns_recorded_query_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "enable_cert_collection": {
+          "type": "boolean"
+        },
+        "enable_cilium_lb_conntracker": {
+          "type": "boolean"
+        },
+        "enable_co_re": {
+          "type": "boolean"
+        },
+        "enable_connection_rollup": {
+          "type": "boolean"
+        },
+        "enable_dns_by_querytype": {
+          "type": "boolean"
+        },
+        "enable_ebpf_conntracker": {
+          "type": "boolean"
+        },
+        "enable_ebpfless": {
+          "type": "boolean"
+        },
+        "enable_fentry": {
+          "type": "boolean"
+        },
+        "enable_gateway_lookup": {
+          "type": "boolean"
+        },
+        "enable_http_monitoring": {
+          "type": "boolean"
+        },
+        "enable_https_monitoring": {
+          "type": "boolean"
+        },
+        "enable_netns_container_attribution": {
+          "type": "boolean"
+        },
+        "enable_protocol_classification": {
+          "type": "boolean"
+        },
+        "enable_ringbuffers": {
+          "type": "boolean"
+        },
+        "enable_root_netns": {
+          "type": "boolean"
+        },
+        "enable_sk_tracer": {
+          "type": "boolean"
+        },
+        "enable_tcp_failed_connections": {
+          "type": "boolean"
+        },
+        "http_max_request_fragment": {
+          "type": "integer"
+        },
+        "http_notification_threshold": {
+          "type": "integer"
+        },
+        "http_replace_rules": {
+          "type": "array",
+          "items": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "ignore_conntrack_init_failure": {
+          "type": "boolean"
+        },
+        "max_failed_connections_buffered": {
+          "type": "integer"
+        },
+        "max_http_stats_buffered": {
+          "type": "integer"
+        },
+        "max_tracked_http_connections": {
+          "type": "integer"
+        },
+        "netns_container_attribution_ignored_containers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "netns_container_attribution_owner_images": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "netns_container_attribution_ports": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "share_conntrack_nat_map": {
+          "type": "boolean"
+        }
+      }
+    },
+    "service_monitoring_config": {
+      "title": "System Probe Universal Service monitoring Configuration",
+      "type": "object",
+      "description": "Configuration for the Universal Service Monitoring (USM) module.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Set to true to enable the Universal Service Monitoring Module of the System Probe\n\nPlease note that, on Windows, enabling the Universal Service Monitoring\nModule of the System Probe will result in a kernel driver\nbeing loaded.\n\nDefault: false."
+        },
+        "data_channel_size": {
+          "type": "integer"
+        },
+        "direct_consumer": {
+          "type": "object",
+          "properties": {
+            "buffer_wakeup_count_per_cpu": {
+              "type": "integer"
+            },
+            "channel_size": {
+              "type": "integer"
+            },
+            "kernel_buffer_size_per_cpu": {
+              "type": "integer"
+            }
+          }
+        },
+        "disable_map_preallocation": {
+          "type": "boolean"
+        },
+        "enable_connection_rollup": {
+          "type": "boolean"
+        },
+        "enable_event_stream": {
+          "type": "boolean"
+        },
+        "enable_go_tls_support": {
+          "type": "boolean"
+        },
+        "enable_http2_monitoring": {
+          "type": "boolean"
+        },
+        "enable_http_monitoring": {
+          "type": "boolean"
+        },
+        "enable_kafka_monitoring": {
+          "type": "boolean"
+        },
+        "enable_quantization": {
+          "type": "boolean"
+        },
+        "enable_ring_buffers": {
+          "type": "boolean"
+        },
+        "http": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "idle_connection_ttl_seconds": {
+              "type": "integer"
+            },
+            "map_cleaner_interval_seconds": {
+              "type": "integer"
+            },
+            "max_request_fragment": {
+              "type": "integer"
+            },
+            "max_stats_buffered": {
+              "type": "integer"
+            },
+            "max_tracked_connections": {
+              "type": "integer"
+            },
+            "notification_threshold": {
+              "type": "integer"
+            },
+            "replace_rules": {
+              "type": "array",
+              "items": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              }
+            },
+            "use_direct_consumer": {
+              "type": "boolean"
+            }
+          }
+        },
+        "http2": {
+          "type": "object",
+          "properties": {
+            "dynamic_table_map_cleaner_interval_seconds": {
+              "type": "integer"
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "http2_dynamic_table_map_cleaner_interval_seconds": {
+          "type": "integer"
+        },
+        "http_idle_connection_ttl_in_s": {
+          "type": "integer"
+        },
+        "http_map_cleaner_interval_in_s": {
+          "type": "integer"
+        },
+        "http_max_request_fragment": {
+          "type": "integer"
+        },
+        "http_notification_threshold": {
+          "type": "integer"
+        },
+        "http_replace_rules": {
+          "type": "array",
+          "items": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "kafka": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "max_stats_buffered": {
+              "type": "integer"
+            }
+          }
+        },
+        "kernel_buffer_pages": {
+          "type": "integer"
+        },
+        "max_concurrent_requests": {
+          "type": "integer"
+        },
+        "max_http_stats_buffered": {
+          "type": "integer"
+        },
+        "max_kafka_stats_buffered": {
+          "type": "integer"
+        },
+        "max_tracked_http_connections": {
+          "type": "integer"
+        },
+        "postgres": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "max_stats_buffered": {
+              "type": "integer"
+            },
+            "max_telemetry_buffer": {
+              "type": "integer"
+            }
+          }
+        },
+        "process_service_inference": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "use_windows_service_name": {
+              "type": "boolean"
+            }
+          }
+        },
+        "redis": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "max_stats_buffered": {
+              "type": "integer"
+            },
+            "track_resources": {
+              "type": "boolean"
+            }
+          }
+        },
+        "tls": {
+          "type": "object",
+          "properties": {
+            "go": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "exclude_self": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "istio": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "envoy_path": {
+                  "type": "string"
+                }
+              }
+            },
+            "native": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "nodejs": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ping": {
+      "title": "System Probe Ping Configuration",
+      "type": "object",
+      "description": "Configuration for the Ping module, which sends ICMP probes to monitor host reachability.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Set to true to enable the Ping Module of the System Probe\n\nDefault: false."
+        }
+      }
+    },
+    "traceroute": {
+      "title": "System Probe Traceroute Configuration",
+      "type": "object",
+      "description": "Configuration for the Traceroute module, which maps the network path to a destination host.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Set to true to enable the Traceroute Module of the System Probe.\nWhen this setting is unset, the module is enabled automatically if Cloud Network Monitoring\nand either Standard or Basic Network Path Dynamic Tests are enabled. Set to false explicitly to\nprevent automatic enablement.\n\nDefault: false."
+        }
+      }
+    },
+    "runtime_security_config": {
+      "title": "Security Agent Runtime Configuration",
+      "type": "object",
+      "description": "Settings to sent logs to Datadog are fetched from section `logs_config`",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Set to true to enable Cloud Workload Security (CWS).\n\nDefault: false."
+        },
+        "fim_enabled": {
+          "type": "boolean",
+          "description": "Set to true to enable the File Integrity Monitoring (FIM) feature of Cloud Workload Security (CWS).\n\nDefault: false."
+        },
+        "socket": {
+          "type": "string",
+          "description": "On Windows: the TCP address where the security runtime module is accessed.\nOn Unix: the full path to the location of the unix socket where security runtime module is accessed.\n\nDefault: \"localhost:3335\" on Windows, \"${install_path}/run/runtime-security.sock\" elsewhere."
+        },
+        "policies": {
+          "type": "object",
+          "description": "Policy files",
+          "properties": {
+            "dir": {
+              "type": "string",
+              "description": "Path from where the policy files are loaded\n\nDefault: \"${conf_path}/runtime-security.d\" on Windows, \"/etc/datadog-agent/runtime-security.d\" elsewhere."
+            },
+            "monitor": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "per_rule_enabled": {
+                  "type": "boolean"
+                },
+                "report_internal_policies": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "rule_cache_enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "activity_dump": {
+          "type": "object",
+          "description": "Activity dump section configures if/how the Agent sends activity dumps to Datadog",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Set to true to activate the security profiles feature.\n\nDefault: true."
+            },
+            "traced_cgroups_count": {
+              "type": "integer",
+              "description": "Defines the number of concurrent cgroups to be traced.\n\nDefault: 5."
+            },
+            "dump_duration": {
+              "type": "string",
+              "description": "Defines the duration of cgroups learning phase. Minimum value is 10m.\n\nDefault: \"900s\"."
+            },
+            "auto_suppression": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "cgroup_differentiate_args": {
+              "type": "boolean"
+            },
+            "cgroup_dump_timeout": {
+              "type": "integer"
+            },
+            "cgroup_wait_list_timeout": {
+              "type": "string"
+            },
+            "cleanup_period": {
+              "type": "string"
+            },
+            "load_controller_period": {
+              "type": "string"
+            },
+            "local_storage": {
+              "type": "object",
+              "properties": {
+                "compression": {
+                  "type": "boolean"
+                },
+                "formats": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "max_dumps_count": {
+                  "type": "integer"
+                },
+                "output_directory": {
+                  "type": "string"
+                }
+              }
+            },
+            "max_dump_count_per_workload": {
+              "type": "integer"
+            },
+            "max_dump_size": {
+              "type": "integer"
+            },
+            "min_timeout": {
+              "type": "string"
+            },
+            "rate_limiter": {
+              "type": "integer"
+            },
+            "silent_workloads": {
+              "type": "object",
+              "properties": {
+                "delay": {
+                  "type": "string"
+                },
+                "ticker": {
+                  "type": "string"
+                }
+              }
+            },
+            "syscall_monitor": {
+              "type": "object",
+              "properties": {
+                "period": {
+                  "type": "string"
+                }
+              }
+            },
+            "tag_rules": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "tags_resolution_period": {
+              "type": "string"
+            },
+            "trace_systemd_cgroups": {
+              "type": "boolean"
+            },
+            "traced_event_types": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "workload_deny_list": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "cmd_socket": {
+          "type": "string"
+        },
+        "compliance_module": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "container_exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "container_include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cookie_cache_size": {
+          "type": "integer"
+        },
+        "direct_send_from_system_probe": {
+          "type": "boolean"
+        },
+        "ebpfless": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "socket": {
+              "type": "string"
+            }
+          }
+        },
+        "eks_pod_identity_ipv4": {
+          "type": "string"
+        },
+        "eks_pod_identity_ipv6": {
+          "type": "string"
+        },
+        "enforcement": {
+          "type": "object",
+          "properties": {
+            "cgroup_kill": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "disarmer": {
+              "type": "object",
+              "properties": {
+                "container": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "max_allowed": {
+                      "type": "integer"
+                    },
+                    "period": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "executable": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "max_allowed": {
+                      "type": "integer"
+                    },
+                    "period": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "exclude_binaries": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "raw_syscall": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "rule_source_allowed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "env_as_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "etw_events_channel_size": {
+          "type": "integer"
+        },
+        "event_grpc_server": {
+          "type": "string"
+        },
+        "event_retry_queue_threshold": {
+          "type": "integer"
+        },
+        "event_sampling": {
+          "type": "object",
+          "properties": {
+            "bind": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "rate": {
+                  "type": "integer"
+                },
+                "threshold": {
+                  "type": "integer"
+                }
+              }
+            },
+            "connect": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "rate": {
+                  "type": "integer"
+                },
+                "threshold": {
+                  "type": "integer"
+                }
+              }
+            },
+            "dynamic": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "open": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "rate": {
+                  "type": "integer"
+                },
+                "threshold": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "event_server": {
+          "type": "object",
+          "properties": {
+            "burst": {
+              "type": "integer"
+            },
+            "rate": {
+              "type": "integer"
+            },
+            "retention": {
+              "type": "string"
+            }
+          }
+        },
+        "exclude_pause_container": {
+          "type": "boolean"
+        },
+        "file_metadata_resolver": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "hash_resolver": {
+          "type": "object",
+          "properties": {
+            "cache_size": {
+              "type": "integer"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "event_types": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "hash_algorithms": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "max_file_size": {
+              "type": "integer"
+            },
+            "max_hash_rate": {
+              "type": "integer"
+            },
+            "replace": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "imds_ipv4": {
+          "type": "string"
+        },
+        "internal_monitoring": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "log_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "log_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "network_monitoring": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "on_demand": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "rate_limiter": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "reduced_proc_pid_cache_size": {
+          "type": "boolean"
+        },
+        "remote_configuration": {
+          "type": "object",
+          "properties": {
+            "dump_policies": {
+              "type": "boolean"
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "sbom": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "enrichment_interval": {
+              "type": "string"
+            },
+            "forward_interval": {
+              "type": "string"
+            },
+            "generate_policies": {
+              "type": "boolean"
+            },
+            "host": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "refresh_interval": {
+              "type": "string"
+            },
+            "workloads_cache_size": {
+              "type": "integer"
+            }
+          }
+        },
+        "security_profile": {
+          "type": "object",
+          "properties": {
+            "anomaly_detection": {
+              "type": "object",
+              "properties": {
+                "default_minimum_stable_period": {
+                  "type": "string"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "event_cooldown": {
+                  "type": "string",
+                  "description": "Minimum time between two anomaly detection events for the same\nactivity. 0s disables the cooldown.\n"
+                },
+                "event_types": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "minimum_stable_period": {
+                  "type": "object",
+                  "properties": {
+                    "dns": {
+                      "type": "string"
+                    },
+                    "exec": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "rate_limiter": {
+                  "type": "object",
+                  "properties": {
+                    "num_events_allowed": {
+                      "type": "integer"
+                    },
+                    "num_keys": {
+                      "type": "integer"
+                    },
+                    "period": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "silent_rule_events": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "tag_rules": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "unstable_profile_size_threshold": {
+                  "type": "integer"
+                },
+                "unstable_profile_time_threshold": {
+                  "type": "string"
+                },
+                "workload_warmup_period": {
+                  "type": "string"
+                }
+              }
+            },
+            "auto_suppression": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "event_types": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "cache_size": {
+              "type": "integer"
+            },
+            "dir": {
+              "type": "string"
+            },
+            "dns_match_max_depth": {
+              "type": "integer"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "max_count": {
+              "type": "integer"
+            },
+            "max_image_tags": {
+              "type": "integer",
+              "description": "Maximum number of image tag versions retained per security profile,\nfor both v1 and v2. The least recently seen version and its exclusive\nactivities are evicted when the limit is exceeded. Values below 1\nare treated as 1.\n"
+            },
+            "node_eviction_timeout": {
+              "type": "string"
+            },
+            "profile_cleanup_delay": {
+              "type": "string"
+            },
+            "v2": {
+              "type": "object",
+              "properties": {
+                "clear_local_profiles_on_start": {
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "event_types": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "excluded_images": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "max_dump_size": {
+                  "type": "integer"
+                },
+                "max_syscalls_events_per_second": {
+                  "type": "integer",
+                  "description": "Maximum number of events sent per second to report the syscalls\nof running processes. The syscalls of a process that execs or\nexits are always reported. 0 disables the limit.\n"
+                },
+                "path_patterns": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "description": "Groups sibling files and directories that share a name shape\n(session IDs, PIDs, dates, random IDs) into a single typed\npattern entry, such as sess-<num> or app-<date>.log.\n"
+                    },
+                    "max_children": {
+                      "type": "integer",
+                      "description": "Number of entries above which a directory is grouped as\nentries are added, then again each time it doubles. 0\ndisables it.\n"
+                    },
+                    "min_date_group_size": {
+                      "type": "integer",
+                      "description": "Minimum number of siblings needed to group names when only\ntheir date differs. Must be at least 2.\n"
+                    },
+                    "min_group_size": {
+                      "type": "integer",
+                      "description": "Minimum number of siblings sharing a name shape needed to\ngroup them when the profile is saved. Must be at least 2.\n"
+                    },
+                    "min_group_size_on_insert": {
+                      "type": "integer",
+                      "description": "Minimum number of siblings sharing a name shape needed to\ngroup them as entries are added. Must be at least 2.\n"
+                    }
+                  }
+                },
+                "profile_reporting_delay": {
+                  "type": "object",
+                  "properties": {
+                    "duration": {
+                      "type": "string",
+                      "description": "Duration after a workload's security profile is created\nbefore it starts reporting out-of-profile events to the\nbackend. Only used when time_based is true. 0s reports\nout-of-profile events as soon as the profile is created.\n"
+                    },
+                    "time_based": {
+                      "type": "boolean",
+                      "description": "When false (default), a profile withholds out-of-profile\nevents until it has been shipped to the backend at least once.\nWhen true, it withholds them for duration after the profile is\ncreated, independent of shipping.\n"
+                    }
+                  }
+                },
+                "profiling_startup_delay": {
+                  "type": "string",
+                  "description": "Duration after system-probe starts during which v2 workload\nprofiling ignores events, so profiles don't capture noisy activity\nwhile system-probe is still stabilizing (resyncing from the OS,\nloading rules, pushing approvers and discarders to the kernel).\n0s (default) disables the delay.\n"
+                },
+                "sample_refresh_period": {
+                  "type": "string"
+                },
+                "tag_resolution": {
+                  "type": "object",
+                  "properties": {
+                    "max_pending_events": {
+                      "type": "integer",
+                      "description": "Maximum number of events, across all workloads, held while\nwaiting for their workload tags to be resolved.\n"
+                    },
+                    "max_pending_events_per_cgroup": {
+                      "type": "integer",
+                      "description": "Maximum number of events per workload held while waiting for\nits tags to be resolved.\n"
+                    }
+                  }
+                }
+              }
+            },
+            "watch_dir": {
+              "type": "boolean"
+            }
+          }
+        },
+        "self_test": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "send_report": {
+              "type": "boolean"
+            }
+          }
+        },
+        "syscalls": {
+          "type": "object",
+          "properties": {
+            "capture_all_errors": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "sysctl": {
+          "type": "object",
+          "properties": {
+            "ebpf": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "snapshot": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "ignored_base_names": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "kernel_compilation_flags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "period": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags_resolver": {
+          "type": "object",
+          "properties": {
+            "queue_size": {
+              "type": "integer"
+            }
+          }
+        },
+        "use_secruntime_track": {
+          "type": "boolean"
+        },
+        "user_sessions": {
+          "type": "object",
+          "properties": {
+            "cache_size": {
+              "type": "integer"
+            },
+            "ssh": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "windows_filename_cache_max": {
+          "type": "integer"
+        },
+        "windows_probe_block_on_channel_send": {
+          "type": "boolean"
+        },
+        "windows_registry_cache_max": {
+          "type": "integer"
+        },
+        "windows_write_event_rate_limiter_max_allowed": {
+          "type": "integer"
+        },
+        "windows_write_event_rate_limiter_period": {
+          "type": "string"
+        }
+      }
+    },
+    "event_monitoring_config": {
+      "type": "object",
+      "description": "Configuration for the Event Monitoring module, which monitors kernel-level security events.",
+      "properties": {
+        "custom_sensitive_words": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Define your own list of sensitive data to be merged with the default one.\nRead more on Datadog documentation:\nhttps://docs.datadoghq.com/graphing/infrastructure/process/#process-arguments-scrubbing\n\nDefault: []."
+        },
+        "custom_sensitive_regexps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of regular expressions matching process arguments that should be redacted.\n\nDefault: []."
+        },
+        "network": {
+          "type": "object",
+          "description": "Network section is used to configure Cloud Workload Security (CWS) network features.",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Set to true to activate the CWS network detections.\n\nDefault: true."
+            },
+            "classifier_handle": {
+              "type": "integer"
+            },
+            "classifier_priority": {
+              "type": "integer"
+            },
+            "extra_private_ip_ranges": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "flow_monitor": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "period": {
+                  "type": "string"
+                },
+                "sk_storage": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            },
+            "ingress": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "lazy_interface_prefixes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "private_ip_ranges": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "raw_classifier_handle": {
+              "type": "integer"
+            },
+            "raw_packet": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "filter": {
+                  "type": "string"
+                },
+                "limiter_rate": {
+                  "type": "integer"
+                }
+              }
+            },
+            "sk_lookup_pid_resolution": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "tcx": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "Set to true to attach the network classifiers with TCX on kernels that support it.\nIgnored on other kernels, where the classifiers are attached as legacy tc filters.\nWith TCX, the classifier priority and handle settings are ignored."
+                },
+                "settle_delay": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "basename_approvers_size": {
+          "type": "integer"
+        },
+        "capabilities_monitoring": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "period": {
+              "type": "string"
+            }
+          }
+        },
+        "dentry_cache_size": {
+          "type": "integer"
+        },
+        "dns_resolution": {
+          "type": "object",
+          "properties": {
+            "cache_size": {
+              "type": "integer"
+            },
+            "cname_max_depth": {
+              "type": "integer"
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "enable_all_probes": {
+          "type": "boolean"
+        },
+        "enable_approvers": {
+          "type": "boolean"
+        },
+        "enable_discarders": {
+          "type": "boolean"
+        },
+        "enable_kernel_filters": {
+          "type": "boolean"
+        },
+        "env_vars_resolution": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "envs_with_value": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "erpc_dentry_resolution_enabled": {
+          "type": "boolean"
+        },
+        "event_stream": {
+          "type": "object",
+          "properties": {
+            "buffer_size": {
+              "type": "integer"
+            },
+            "dispatcher_queue": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "Set to true to enable the user-space ring-buffer dispatcher queue.\nOff by default. When disabled, events are handled inline on the kernel read loop."
+                },
+                "size": {
+                  "type": "integer",
+                  "description": "Dispatcher queue capacity in bytes. Multiplied by CPU count when size_per_core is true."
+                },
+                "size_per_core": {
+                  "type": "boolean",
+                  "description": "Set to true to multiply size by the number of CPUs."
+                },
+                "size_min": {
+                  "type": "integer",
+                  "description": "Minimum dispatcher queue capacity in bytes, applied after size and optional per-core scaling."
+                }
+              }
+            },
+            "kretprobe_max_active": {
+              "type": "integer"
+            },
+            "use_fentry": {
+              "type": "boolean"
+            },
+            "use_kprobe_fallback": {
+              "type": "boolean"
+            },
+            "use_ring_buffer": {
+              "type": "boolean"
+            },
+            "use_syscall_task_storage": {
+              "type": "boolean"
+            }
+          }
+        },
+        "events_stats": {
+          "type": "object",
+          "properties": {
+            "polling_interval": {
+              "type": "integer"
+            },
+            "tags_cardinality": {
+              "type": "string"
+            }
+          }
+        },
+        "flush_discarder_window": {
+          "type": "integer"
+        },
+        "map_dentry_resolution_enabled": {
+          "type": "boolean"
+        },
+        "network_process": {
+          "type": "object",
+          "properties": {
+            "container_store": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "max_containers_tracked": {
+                  "type": "integer"
+                }
+              }
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "max_processes_tracked": {
+              "type": "integer"
+            }
+          }
+        },
+        "pid_cache_size": {
+          "type": "integer"
+        },
+        "runtime_compilation": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "snapshot_using_listmount": {
+          "type": "boolean"
+        },
+        "span_tracking": {
+          "type": "object",
+          "properties": {
+            "cache_size": {
+              "type": "integer"
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "syscalls_monitor": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "gpu_monitoring": {
+      "title": "System Probe GPU Monitoring module",
+      "type": "object",
+      "description": "Configuration for the GPU Monitoring module, which collects GPU\nmetrics that require privileged access. Only for Linux hosts.\nRequired for GPU monitoring on non-containerized Linux hosts alongside\ngpu.enabled: true in datadog.yaml.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Set to true to enable the GPU Monitoring module, enabling collection of privileged metrics.\nMust be used together with gpu.enabled: true in datadog.yaml.\n\nDefault: false."
+        },
+        "enable_ebpf_probes": {
+          "type": "boolean",
+          "description": "Set to true to additionally load the GPU Monitoring eBPF probes, which collect\nthe gpu.process.core.usage metric. Requires Linux kernel 5.8 or later.\nThese probes are deprecated and are disabled by default.\n\nDefault: false."
+        },
+        "attacher_detailed_logs": {
+          "type": "boolean"
+        },
+        "cgroup_reapply_infinitely": {
+          "type": "boolean",
+          "description": "When gpu_monitoring.configure_cgroup_perms is enabled, re-apply the GPU device\npermissions of the Agent every gpu_monitoring.cgroup_reapply_interval, so that they\nare restored after the Agent container restarts or systemd reloads its configuration.\nWhen false, they are applied at startup and once more after cgroup_reapply_interval."
+        },
+        "cgroup_reapply_interval": {
+          "type": "string",
+          "$ref": "#/$defs/duration"
+        },
+        "configure_cgroup_perms": {
+          "type": "boolean"
+        },
+        "device_cache_refresh_interval": {
+          "type": "string",
+          "$ref": "#/$defs/duration"
+        },
+        "driver_events_enabled": {
+          "type": "boolean",
+          "description": "Set to true to collect NVIDIA driver events from the kernel log.\n\nDefault: false."
+        },
+        "enable_fatbin_parsing": {
+          "type": "boolean"
+        },
+        "fatbin_request_queue_size": {
+          "type": "integer"
+        },
+        "initial_process_sync": {
+          "type": "boolean"
+        },
+        "nvml_lib_path": {
+          "type": "string"
+        },
+        "prm_endpoint_enabled": {
+          "type": "boolean"
+        },
+        "process_scan_interval_seconds": {
+          "type": "integer"
+        },
+        "ring_buffer_pages_per_device": {
+          "type": "integer"
+        },
+        "ringbuffer_flush_interval": {
+          "type": "string",
+          "$ref": "#/$defs/duration"
+        },
+        "ringbuffer_wakeup_size": {
+          "type": "integer"
+        },
+        "streams": {
+          "type": "object",
+          "properties": {
+            "max_active": {
+              "type": "integer"
+            },
+            "max_kernel_launches": {
+              "type": "integer"
+            },
+            "max_mem_alloc_events": {
+              "type": "integer"
+            },
+            "max_pending_kernel_spans": {
+              "type": "integer"
+            },
+            "max_pending_memory_spans": {
+              "type": "integer"
+            },
+            "timeout_seconds": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "windows_crash_detection": {
+      "title": "Datadog Agent Windows Crash Detection module",
+      "type": "object",
+      "description": "Configuration for the Windows Crash Detection module, which monitors for application crashes.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enables the system probe module which supports the Windows crash detection check.\n\nDefault: false."
+        }
+      }
+    },
+    "auto_exit": {
+      "type": "object",
+      "properties": {
+        "noprocess": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "excluded_processes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "validation_period": {
+          "type": "integer"
+        }
+      }
+    },
+    "bind_host": {
+      "type": "string"
+    },
+    "ccm_network_config": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "compliance_config": {
+      "type": "object",
+      "properties": {
+        "database_benchmarks": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "disable_file_logging": {
+      "type": "boolean"
+    },
+    "discovery": {
+      "type": "object",
+      "properties": {
+        "cpu_usage_update_delay": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "service_collection_batch_size": {
+          "type": "integer"
+        },
+        "service_collection_interval": {
+          "type": "string"
+        },
+        "service_collection_max_consecutive_timeouts": {
+          "type": "integer"
+        },
+        "service_collection_min_process_age": {
+          "type": "string",
+          "$ref": "#/$defs/duration"
+        },
+        "service_map": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "use_system_probe_lite": {
+          "type": "boolean"
+        }
+      }
+    },
+    "dogstatsd_port": {
+      "type": "integer"
+    },
+    "dynamic_instrumentation": {
+      "type": "object",
+      "properties": {
+        "circuit_breaker": {
+          "type": "object",
+          "properties": {
+            "all_probes_cpu_limit": {
+              "type": "number"
+            },
+            "interrupt_overhead": {
+              "type": "string",
+              "$ref": "#/$defs/duration"
+            },
+            "interval": {
+              "type": "string",
+              "$ref": "#/$defs/duration"
+            },
+            "per_probe_cpu_limit": {
+              "type": "number"
+            }
+          }
+        },
+        "debug_info_disk_cache": {
+          "type": "object",
+          "properties": {
+            "dir": {
+              "type": "string"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "max_total_bytes": {
+              "type": "integer"
+            },
+            "required_disk_space_bytes": {
+              "type": "integer"
+            },
+            "required_disk_space_percent": {
+              "type": "number"
+            }
+          }
+        },
+        "diagnostics_output_file_path": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "offline_mode": {
+          "type": "boolean"
+        },
+        "probes_file_path": {
+          "type": "boolean"
+        },
+        "snapshot_output_file_path": {
+          "type": "boolean"
+        },
+        "symdb_upload_enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ebpf_check": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "entry_count": {
+          "type": "object",
+          "properties": {
+            "entries_for_iteration_restart_detection": {
+              "type": "integer"
+            },
+            "max_keys_buffer_size_bytes": {
+              "type": "integer"
+            },
+            "max_restarts": {
+              "type": "integer"
+            },
+            "max_values_buffer_size_bytes": {
+              "type": "integer"
+            }
+          }
+        },
+        "kernel_bpf_stats": {
+          "type": "boolean"
+        }
+      }
+    },
+    "fleet_policies_dir": {
+      "type": "string"
+    },
+    "go_core_dump": {
+      "type": "boolean"
+    },
+    "ignore_host_etc": {
+      "type": "boolean"
+    },
+    "injector": {
+      "type": "object",
+      "properties": {
+        "enable_telemetry": {
+          "type": "boolean"
+        }
+      }
+    },
+    "log_file_max_rolls": {
+      "type": "integer"
+    },
+    "log_file_max_size": {
+      "type": "string"
+    },
+    "log_format_json": {
+      "type": "boolean"
+    },
+    "log_format_rfc3339": {
+      "type": "boolean"
+    },
+    "log_level": {
+      "type": "string"
+    },
+    "log_to_console": {
+      "type": "boolean"
+    },
+    "log_to_syslog": {
+      "type": "boolean"
+    },
+    "logon_duration": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "noisy_neighbor": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "pmu_metrics": {
+          "type": "object",
+          "properties": {
+            "branch_misses": {
+              "type": "boolean"
+            },
+            "cache_misses": {
+              "type": "boolean"
+            },
+            "cache_references": {
+              "type": "boolean"
+            },
+            "cpu_migrations": {
+              "type": "boolean"
+            },
+            "cycles": {
+              "type": "boolean"
+            },
+            "instructions": {
+              "type": "boolean"
+            },
+            "itlb_misses": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "oom_kill": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "persist_monitoring": {
+          "type": "boolean"
+        },
+        "emit_cgroup_memory_stats": {
+          "type": "boolean"
+        }
+      }
+    },
+    "packet_capture": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "socket": {
+          "type": "string",
+          "description": "Path of an additional unix socket that serves only the packet capture\nmodule. Lets a caller such as the Private Action Runner trigger\ncaptures without access to the main system-probe socket. Empty means\nno additional socket."
+        }
+      }
+    },
+    "privileged_logs": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "secret_backend_arguments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "secret_backend_command": {
+      "type": "string"
+    },
+    "secret_backend_command_allow_group_exec_perm": {
+      "type": "boolean"
+    },
+    "secret_backend_output_max_size": {
+      "type": "integer"
+    },
+    "secret_backend_skip_checks": {
+      "type": "boolean"
+    },
+    "secret_backend_timeout": {
+      "type": "integer"
+    },
+    "syslog_rfc": {
+      "type": "boolean"
+    },
+    "syslog_uri": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "duration": {
+      "type": "string",
+      "pattern": "^[-+]?(0|(([0-9]+(\\.[0-9]*)?|\\.[0-9]+)(ns|us|µs|μs|ms|s|m|h))+)$",
+      "patternErrorMessage": "Expected a duration: a number with a unit (ns, us, ms, s, m, h), such as 30s, 1m30s or 1.5h. Units like \"min\" or \"d\" aren't supported."
+    }
+  }
+}
