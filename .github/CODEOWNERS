@@ -8,5 +8,6 @@
 ## Subdirectories
 /datadog-agent          @DataDog/fleet-automation
 /datadog-ci             @DataDog/datadog-ci-admins
+/integration-manifest   @DataDog/apm-idm
 /service-catalog        @DataDog/idp
 /semantic-core          @DataDog/semantic-core
